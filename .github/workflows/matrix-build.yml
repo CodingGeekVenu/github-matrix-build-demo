@@ -1,0 +1,44 @@
+name: "Multi-Platform Matrix Build"
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        # We'll use 3 different Python versions as our variants
+        python-version: ['3.9', '3.10', '3.11']
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      # This step includes the required identifier
+      - name: "Log build variant (matrix-50b853d)"
+        id: matrix-50b853d
+        run: |
+          echo "Building for Python version: ${{ matrix.python-version }}"
+          python --version
+
+      # Generate a unique, non-empty build artifact
+      - name: Generate build artifact
+        run: |
+          echo "This is the build output for Python ${{ matrix.python-version }}." > build-log.txt
+          echo "Build time: $(date)" >> build-log.txt
+
+      # Upload the artifact with the required naming convention
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-50b853d-py${{ matrix.python-version }}
+          path: build-log.txt
